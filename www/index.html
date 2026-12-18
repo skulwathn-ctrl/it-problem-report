@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>แจ้งปัญหาคอมพิวเตอร์</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Sarabun', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background-color: #f1f5f9; color: #1e293b; min-height: 100vh; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 20px 16px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.12); position: sticky; top: 0; z-index: 10; }
+    header h1 { margin: 0; font-size: 21px; }
+    header p { margin: 4px 0 0; font-size: 13px; opacity: 0.9; }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .card { background: white; padding: 16px; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input[type="text"], select, textarea { width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; margin-bottom: 12px; background: #fff; }
+    input:focus, select:focus, textarea:focus { border-color: #2563eb; }
+    textarea { resize: vertical; min-height: 85px; }
+    .submit-btn { width: 100%; background: #2563eb; color: white; border: none; padding: 13px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .submit-btn:active { background: #1d4ed8; }
+    .section-title { font-size: 16px; font-weight: 700; margin: 8px 0 10px; color: #0f172a; }
+    .ticket { background: white; padding: 14px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #f59e0b; }
+    .ticket.resolved { border-left-color: #10b981; opacity: 0.85; }
+    .ticket-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #b45309; }
+    .ticket.resolved .badge { background: #d1fae5; color: #047857; }
+    .time { font-size: 12px; color: #64748b; }
+    .ticket-meta { font-size: 14px; color: #334155; margin: 4px 0; }
+    .ticket-detail { font-size: 15px; background: #f8fafc; padding: 10px; border-radius: 8px; margin: 8px 0; white-space: pre-wrap; word-break: break-word; }
+    .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-sm { border: none; padding: 7px 11px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-done { background: #dbeafe; color: #1d4ed8; }
+    .btn-share { background: #dcfce7; color: #15803d; }
+    .btn-del { background: #fee2e2; color: #dc2626; margin-left: auto; }
+    .empty { text-align: center; color: #94a3b8; padding: 32px 12px; font-size: 15px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: white; padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 100; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>💻 แจ้งปัญหาคอมพิวเตอร์</h1>
+    <p id="summary">ยังไม่มีรายการแจ้งปัญหา</p>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <label for="reporterName">ชื่อผู้แจ้ง *</label>
+      <input type="text" id="reporterName" placeholder="เช่น สมชาย ใจดี" />
+
+      <label for="department">แผนก / ห้อง / เลขครุภัณฑ์</label>
+      <input type="text" id="department" placeholder="เช่น บัญชี / ห้อง 302 / PC-04" />
+
+      <label for="category">ประเภทปัญหา</label>
+      <select id="category">
+        <option value="ฮาร์ดแวร์ (จอ/เมาส์/คีย์บอร์ด/เปิดไม่ติด)">ฮาร์ดแวร์ (จอ/เมาส์/คีย์บอร์ด/เปิดไม่ติด)</option>
+        <option value="ซอฟต์แวร์ (โปรแกรมค้าง/ลงโปรแกรม)">ซอฟต์แวร์ (โปรแกรมค้าง/ลงโปรแกรม)</option>
+        <option value="อินเทอร์เน็ต / Wi-Fi">อินเทอร์เน็ต / Wi-Fi</option>
+        <option value="เครื่องพิมพ์ (Printer)">เครื่องพิมพ์ (Printer)</option>
+        <option value="ปัญหาอื่นๆ">ปัญหาอื่นๆ</option>
+      </select>
+
+      <label for="detail">รายละเอียดอาการเสีย *</label>
+      <textarea id="detail" placeholder="อธิบายอาการที่พบ เช่น เปิดเครื่องไม่ติด, จอฟ้า, พิมพ์งานไม่ออก"></textarea>
+
+      <button class="submit-btn" onclick="submitTicket()">บันทึกแจ้งปัญหา</button>
+    </div>
+
+    <div class="section-title">รายการแจ้งปัญหาทั้งหมด</div>
+    <div id="ticketList"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'it_problem_tickets_v1';
+    let tickets = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function formatReportText(t) {
+      return `[แจ้งปัญหาคอมพิวเตอร์]
+เวลา: ${t.time}
+สถานะ: ${t.resolved ? 'แก้ไขแล้ว' : 'รอดำเนินการ'}
+ผู้แจ้ง: ${t.name}
+แผนก/ห้อง: ${t.department || '-'}
+ประเภท: ${t.category}
+อาการ: ${t.detail}`;
+    }
+
+    function saveAndRender() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tickets));
+      const list = document.getElementById('ticketList');
+      const summary = document.getElementById('summary');
+
+      if (tickets.length === 0) {
+        list.innerHTML = '<div class="empty">ยังไม่มีรายการแจ้งปัญหา กรอกแบบฟอร์มด้านบนเพื่อเริ่มแจ้งได้เลย</div>';
+        summary.textContent = 'ยังไม่มีรายการแจ้งปัญหา';
+        return;
+      }
+
+      const pendingCount = tickets.filter(t => !t.resolved).length;
+      summary.textContent = `ทั้งหมด ${tickets.length} รายการ • รอดำเนินการ ${pendingCount} รายการ`;
+
+      list.innerHTML = tickets.map((t, index) => `
+        <div class="ticket ${t.resolved ? 'resolved' : ''}">
+          <div class="ticket-top">
+            <span class="badge">${t.resolved ? '✓ แก้ไขแล้ว' : '● รอดำเนินการ'}</span>
+            <span class="time">${escapeHtml(t.time)}</span>
+          </div>
+          <div class="ticket-meta"><strong>ผู้แจ้ง:</strong> ${escapeHtml(t.name)} (${escapeHtml(t.department || '-')})</div>
+          <div class="ticket-meta"><strong>ประเภท:</strong> ${escapeHtml(t.category)}</div>
+          <div class="ticket-detail">${escapeHtml(t.detail)}</div>
+          <div class="actions">
+            <button class="btn-sm btn-done" onclick="toggleResolved(${index})">
+              ${t.resolved ? 'เปลี่ยนเป็นรอดำเนินการ' : 'ทำเครื่องหมายว่าแก้แล้ว'}
+            </button>
+            <button class="btn-sm btn-share" onclick="shareTicket(${index})">ส่งให้ไอที</button>
+            <button class="btn-sm btn-del" onclick="deleteTicket(${index})">ลบ</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitTicket() {
+      const nameEl = document.getElementById('reporterName');
+      const deptEl = document.getElementById('department');
+      const catEl = document.getElementById('category');
+      const detailEl = document.getElementById('detail');
+
+      const name = nameEl.value.trim();
+      const department = deptEl.value.trim();
+      const category = catEl.value;
+      const detail = detailEl.value.trim();
+
+      if (!name || !detail) {
+        showToast('กรุณากรอกชื่อผู้แจ้งและรายละเอียดอาการเสีย');
+        return;
+      }
+
+      const now = new Date();
+      const time = now.toLocaleString('th-TH', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      tickets.unshift({ name, department, category, detail, time, resolved: false });
+      detailEl.value = '';
+      saveAndRender();
+      showToast('บันทึกรายการแจ้งปัญหาเรียบร้อย');
+    }
+
+    function toggleResolved(index) {
+      tickets[index].resolved = !tickets[index].resolved;
+      saveAndRender();
+    }
+
+    async function shareTicket(index) {
+      const text = formatReportText(tickets[index]);
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'แจ้งปัญหาคอมพิวเตอร์', text });
+          return;
+        } catch (e) {}
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('คัดลอกข้อความแล้ว นำไปวางส่งใน LINE ได้เลย');
+      } catch (e) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('คัดลอกข้อความแล้ว นำไปวางส่งใน LINE ได้เลย');
+      }
+    }
+
+    function deleteTicket(index) {
+      tickets.splice(index, 1);
+      saveAndRender();
+      showToast('ลบรายการแล้ว');
+    }
+
+    saveAndRender();
+  </script>
+</body>
+</html>
